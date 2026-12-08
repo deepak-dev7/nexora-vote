@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, heading, csrf, badge %}
+{% block crumb %}User access{% endblock %}
+{% block content %}
+<div class="page-head">{{ heading('User access', 'Create accounts and control workspace access by role.') }}</div>
+<section class="panel"><div class="panel-head"><div><h2>Workspace accounts</h2><p>Signed-in sessions expire after inactivity or an account status change.</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Access</th></tr></thead><tbody>
+{% for person in people %}<tr><td><strong>{{ person.username }}</strong>{% if person.id == current_user.id %}<small>Current account</small>{% endif %}</td><td>{{ person.role_name|capitalize }}</td><td>{{ badge('open' if person.active else 'archived', 'Enabled' if person.active else 'Disabled') }}</td>
+<td>{% if person.id != current_user.id %}<form method="post" action="{{ url_for('admin.user_status', user_id=person.id) }}" data-confirm="Change access for {{ person.username }}?">{{ csrf() }}<button class="btn secondary" type="submit" data-confirm-button disabled>{{ 'Disable' if person.active else 'Enable' }}</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="panel form-panel"><h2>Create account</h2><form method="post" class="stack">{{ csrf() }}
+<div class="form-grid"><label>Username<input name="username" maxlength="64" minlength="3" required autocomplete="off"></label>
+<label>Role<select name="role"><option value="officer">Election officer</option><option value="auditor">Auditor</option><option value="administrator">Administrator</option><option value="voter">Voter</option></select></label></div>
+<div class="form-grid"><label>Password<input type="password" name="password" minlength="12" maxlength="128" required autocomplete="new-password"></label>
+<label>Confirm password<input type="password" name="confirm_password" minlength="12" maxlength="128" required autocomplete="new-password"></label></div>
+<button class="btn primary" type="submit">{{ icon('user-plus') }} Create account</button></form></section>
+{% endblock %}

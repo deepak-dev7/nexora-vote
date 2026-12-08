@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% set shell = 'public' %}
+{% from 'macros.html' import icon, csrf, emblem %}
+{% block title %}First launch · NEXORA Vote{% endblock %}
+{% block content %}
+<div class="entry-grid">
+  <section class="entry-feature"><div class="eyebrow"><span></span> FIRST LAUNCH</div><h1>Set up your election workspace.</h1><p>Configure your organization and administrator account to start running simulated elections.</p>{{ emblem() }}<div class="entry-note">{{ icon('flask-conical') }} Educational prototype for consenting test participants.</div></section>
+  <section class="panel form-panel"><h2>Workspace setup</h2><p class="subline">Your settings and election data are stored on this computer.</p>
+    <form method="post" enctype="multipart/form-data" class="stack">{{ csrf() }}
+      <div class="form-grid"><label>Organization name<input name="organization" maxlength="100" required placeholder="Northlight College" autocomplete="organization"></label><label>Organization type<select name="kind">{% for kind in kinds %}<option>{{ kind }}</option>{% endfor %}</select></label></div>
+      <div class="form-grid"><label>Time zone<input name="timezone" value="Asia/Kolkata" maxlength="64" required><small>IANA time zone, for example UTC</small></label><label>Organization logo <small>Optional</small><input type="file" name="logo" accept="image/jpeg,image/png,image/webp"></label></div>
+      <label>Default election rules <small>Optional</small><textarea name="default_rules" maxlength="1000" rows="2" placeholder="Choose one candidate per position."></textarea></label>
+      <div class="form-divider"></div><h3>Administrator account</h3>
+      <label>Username<input name="username" minlength="3" maxlength="64" required autocomplete="username" placeholder="Choose a username"></label>
+      <div class="form-grid"><label>Password<input type="password" name="password" required minlength="12" maxlength="128" autocomplete="new-password"><small>At least 12 characters</small></label><label>Confirm password<input type="password" name="confirm_password" required minlength="12" maxlength="128" autocomplete="new-password"></label></div>
+      <label class="check-card"><input type="checkbox" name="demo" value="yes"><span><strong>Use a fictional demo workspace</strong><small>Start with Northlight College, 30 fictional registrations, and three example elections.</small></span></label>
+      <button type="submit" class="btn primary">{{ icon('arrow-right') }} Create workspace</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

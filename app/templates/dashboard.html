@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, badge, empty, emblem %}
+{% block title %}Overview · NEXORA Vote{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow"><span></span> ELECTION ADMINISTRATION</div><h1>Operations overview</h1><p class="subline">Manage elections, voter verification, and participation in one place.</p></div>
+  <div class="actions"><a class="btn secondary" href="{{ url_for('terminal.index') }}">{{ icon('monitor-up') }} Voting terminal</a>{% if current_user.can('manage') %}<a class="btn primary" href="{{ url_for('elections.new') }}">{{ icon('plus') }} New election</a>{% endif %}</div>
+</div>
+<section class="hero">
+  <div class="hero-copy">
+  <div class="hero-meta">{% if focused %}{{ badge(focused.state, states[focused.state]) }}{% else %}{{ badge('draft', 'Ready for setup') }}{% endif %}<span>{{ organization.name }}</span></div>
+  {% if focused %}
+  <h2>{{ focused.title }}</h2><p>{{ focused.description or 'Election participation and status at a glance.' }}</p>
+  <div class="hero-bottom"><span>{{ icon('calendar-days') }} {% if focused.ends_at %}{{ 'Closes' if focused.state == 'open' else 'Ends' }} {{ focused.ends_at|when('%d %b, %H:%M') }}{% else %}No end time set{% endif %}</span><a href="{{ url_for('elections.detail', election_id=focused.id) }}">View election {{ icon('arrow-right') }}</a></div>
+  {% else %}
+  <h2>Your election workspace</h2><p>Register participants, configure a ballot, and open a simulated election when it’s ready.</p>
+  <div class="hero-bottom"><a href="{{ url_for('elections.new') if current_user.can('manage') else url_for('elections.index') }}">{{ 'Create your first election' if current_user.can('manage') else 'View elections' }} {{ icon('arrow-right') }}</a></div>
+  {% endif %}
+  </div>
+  {{ emblem() }}
+</section>
+
+<div class="section-line"><h2>Election metrics</h2></div>
+<div class="metrics-grid">
+  {% for label, value, note, symbol, tone in [
+    ('Registered voters', registered, (enrolled|string ~ ' with active face enrollment'), 'users-round', 'teal'),
+    ('Active elections', active|length, (scheduled|string ~ ' scheduled'), 'vote', 'blue'),
+    ('Ballots submitted', ballots, 'Across all elections', 'clipboard-check', 'violet'),
+    ('Featured election turnout', (turnout|string ~ '%'), (focus_votes|string ~ ' of ' ~ focus_eligible|string ~ ' eligible'), 'chart-no-axes-combined', 'amber')
+  ] %}
+  <article class="metric panel"><div class="metric-top"><span class="metric-icon {{ tone }}">{{ icon(symbol) }}</span><span>{{ label }}</span></div><strong>{{ value }}</strong><small>{{ note }}</small></article>
+  {% endfor %}
+</div>
+
+<div class="board-grid">
+  <section class="panel chart-panel">
+    <div class="panel-head"><div><h2>Participation analytics</h2><p>Election activity recorded in this workspace</p></div>
+      <select aria-label="Analytics chart" data-chart-select><option value="participation">Ballots by election</option><option value="registration">Voter registration</option><option value="verification">Verification method</option><option value="history">Historical turnout</option></select>
+    </div>
+    <div class="chart-box"><canvas data-dashboard-chart data-values='{{ charts|tojson }}' aria-label="Participation analytics chart" role="img"></canvas></div>
+    <p class="chart-caption"><span class="dot"></span> <span data-chart-caption>Ballots submitted</span></p>
+  </section>
+  <section class="panel health-panel">
+    <div class="panel-head"><div><h2>System status</h2><p>Local verification environment</p></div><span class="feature-icon small">{{ icon('activity') }}</span></div>
+    <ul class="status-list">
+      <li><span class="status-icon">{{ icon('database') }}</span><div><strong>Local database</strong><small>SQLite storage</small></div>{{ badge('open', 'Connected') }}</li>
+      <li><span class="status-icon">{{ icon('scan-face') }}</span><div><strong>Vision models</strong><small>YuNet + SFace</small></div>{{ badge('open' if model_ready else 'closed', 'Loaded' if model_ready else 'Unavailable') }}</li>
+      <li><span class="status-icon">{{ icon('video') }}</span><div><strong>Camera</strong><small>Browser device access</small></div><span class="device-state" data-device-status>Check in terminal</span></li>
+      <li><span class="status-icon">{{ icon('badge-check') }}</span><div><strong>Officer verification</strong><small>{{ pending }} pending {{ 'request' if pending == 1 else 'requests' }}</small></div>{% if current_user.can('verify') %}<a class="muted-link" href="{{ url_for('terminal.officer') }}" aria-label="View verification queue">{{ icon('arrow-up-right') }}</a>{% endif %}</li>
+    </ul>
+  </section>
+</div>
+
+<div class="submetrics panel">
+  <div>{{ icon('folder-check') }}<span>Completed elections<strong>{{ completed }}</strong></span></div>
+  <div>{{ icon('contact-round') }}<span>Active candidates<strong>{{ candidates }}</strong></span></div>
+  <div>{{ icon('user-check') }}<span>Verified participants<strong>{{ verified }}</strong></span></div>
+  <div>{{ icon('list-checks') }}<span>Pending reviews<strong>{{ pending }}</strong></span></div>
+</div>
+
+<div class="board-grid">
+  <section class="panel">
+    <div class="panel-head"><div><h2>Election status</h2><p>Open, upcoming, and recent elections</p></div><a class="text-link" href="{{ url_for('elections.index') }}">All elections {{ icon('arrow-right') }}</a></div>
+    {% if elections %}<div class="table-wrap"><table><thead><tr><th>Election</th><th>Status</th><th>Ballots</th></tr></thead><tbody>{% for election in elections %}<tr>
+      <td><a href="{{ url_for('elections.detail', election_id=election.id) }}">{{ election.title }}</a><small>{{ election.starts_at|when('%d %b %Y') }}</small></td><td>{{ badge(election.state, states[election.state]) }}</td><td>{{ totals[election.id][0] }} / {{ totals[election.id][1] }}</td>
+    </tr>{% endfor %}</tbody></table></div>{% else %}{{ empty('vote', 'No elections yet', 'Draft elections and their participation will appear here.') }}{% endif %}
+  </section>
+  {% if current_user.can('audit') %}<section class="panel">
+    <div class="panel-head"><div><h2>Recent activity</h2><p>Administrative actions</p></div><a class="text-link" href="{{ url_for('admin.audit_log') }}">Audit log {{ icon('arrow-right') }}</a></div>
+    {% if activity %}<ul class="status-list activity-list">{% for event in activity %}<li><span class="status-icon">{{ icon('history') }}</span><div><strong>{{ event.action }}</strong><small>{{ event.actor.username if event.actor else 'System' }} · {{ event.created_at|when }}</small></div></li>{% endfor %}</ul>{% else %}{{ empty('history', 'No recent activity', 'Administrative events will appear here as they happen.') }}{% endif %}
+  </section>{% endif %}
+</div>
+{% endblock %}

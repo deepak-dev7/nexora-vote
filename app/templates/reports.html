@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, heading, badge, empty %}
+{% block crumb %}Results & reports{% endblock %}
+{% block content %}
+<div class="page-head">{{ heading('Results & reports', 'Export election summaries, verification statistics, and authorized results.') }}</div>
+{% if current_user.can('manage') %}<section class="panel form-panel report-row"><div><h2>Voter registration</h2><p class="subline">Registration status and department, with ballot choices excluded.</p></div>
+<div class="actions">{% for item in ['csv','pdf','html'] %}<a class="btn secondary" href="{{ url_for('reports.export', kind='registration', election_id=0, format=item) }}">{{ 'Print view' if item == 'html' else item|upper }}</a>{% endfor %}</div></section>{% endif %}
+{% for election in elections %}<section class="panel">
+<div class="panel-head"><div><h2>{{ election.title }}</h2><p>{{ election.starts_at|when }} · {{ election.ends_at|when }}</p></div>{% if election.publication %}<a class="btn primary" href="{{ url_for('reports.published', election_id=election.id) }}">{{ icon('chart-no-axes-combined') }} View results</a>{% endif %}</div>
+<div class="report-list">{% for kind, title in titles.items() %}{% if kind != 'registration' and (kind != 'results' or election.publication) %}
+  <div class="report-row"><strong>{{ title }}</strong><div class="actions">{% for item in ['csv','pdf','html'] %}<a class="btn secondary" href="{{ url_for('reports.export', kind=kind, election_id=election.id, format=item) }}" aria-label="{{ title }} {{ item }}">{{ 'Print view' if item == 'html' else item|upper }}</a>{% endfor %}</div></div>
+{% endif %}{% endfor %}</div>
+</section>{% else %}<section class="panel">{{ empty('file-chart-column', 'No election reports yet', 'Election reports become available after a draft is created.') }}</section>{% endfor %}
+{% endblock %}

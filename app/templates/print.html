@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% set shell = 'public' %}
+{% from 'macros.html' import icon %}
+{% block title %}{{ title }} · NEXORA Vote{% endblock %}
+{% block content %}
+<section class="panel form-panel printable">
+  <div class="page-head">{% if organization.logo %}<img class="print-logo" src="{{ url_for('auth.logo') }}" alt="">{% endif %}<h1>{{ title }}</h1><button class="btn secondary no-print" type="button" data-print>{{ icon('printer') }} Print report</button></div>
+  <dl class="detail-grid">{% for key, value in metadata %}<div><dt>{{ key }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+  <div class="table-wrap"><table><thead><tr>{% for header in headers %}<th>{{ header }}</th>{% endfor %}</tr></thead><tbody>
+  {% for row in rows %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+  <p class="subline">{{ footer }}</p>
+</section>
+{% endblock %}

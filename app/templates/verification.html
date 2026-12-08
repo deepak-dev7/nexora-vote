@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, heading, csrf, empty %}
+{% block crumb %}Verification{% endblock %}
+{% block content %}
+<div class="page-head">{{ heading('Verification queue', 'Review officer requests from the voting terminal.') }}</div>
+<section class="panel form-panel"><h2>Verification policy</h2><p class="subline">{{ preferences.manual_policy }}</p>
+<p class="muted">Confirm the request code on the participant’s screen before deciding.</p></section>
+<section class="panel"><div class="panel-head"><div><h2>Pending requests</h2><p>{{ claims|length }} awaiting review</p></div><a class="btn secondary" href="{{ url_for('terminal.officer') }}">{{ icon('refresh-cw') }} Refresh</a></div>
+{% if claims %}<div class="table-wrap"><table><thead><tr><th>Participant</th><th>Election</th><th>Expires</th><th>Verification decision</th></tr></thead><tbody>
+{% for claim in claims %}<tr><td><strong>{{ claim.voter.name }}</strong><small>{{ claim.voter.identifier }} · {{ claim.voter.membership }}</small></td><td>{{ claim.election.title }}</td><td>{{ claim.expires_at|when }}</td>
+<td><form method="post" class="stack inline-form">{{ csrf() }}<input type="hidden" name="claim_id" value="{{ claim.id }}"><div class="actions"><label><span class="sr-only">Participant request code</span><input name="code" required maxlength="16" placeholder="Request code" autocomplete="off"></label>
+<label><span class="sr-only">Verification outcome</span><select name="outcome"><option value="approved">Approve</option><option value="declined">Decline</option></select></label></div>
+<label class="check-card"><input name="confirm" value="yes" type="checkbox" required><span>I followed the verification policy</span></label><button type="submit" class="btn secondary">Record decision</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ empty('badge-check', 'No pending requests', 'Requests appear when a participant asks for officer verification.') }}{% endif %}</section>
+<section class="panel"><div class="panel-head"><div><h2>Recent unsuccessful face checks</h2><p>Participants may retry or request officer verification.</p></div></div>
+{% if recent %}<div class="table-wrap"><table><thead><tr><th>Election ID</th><th>Outcome</th><th>Time</th></tr></thead><tbody>{% for event in recent %}<tr><td>{{ event.election_id }}</td><td>{{ event.reason }}</td><td>{{ event.created_at|when }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}{{ empty('scan-face', 'No recent mismatches', 'Unsuccessful model comparisons will appear here.') }}{% endif %}</section>
+{% endblock %}

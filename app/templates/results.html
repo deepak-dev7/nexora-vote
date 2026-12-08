@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, heading, badge %}
+{% block crumb %}Results & reports{% endblock %}
+{% block title %}Published results · NEXORA Vote{% endblock %}
+{% block content %}
+<a class="text-link back-link" href="{{ url_for('reports.index') }}">{{ icon('arrow-left') }} Results & reports</a>
+<div class="page-head"><div>{{ badge('published', 'Results published') }}{{ heading(election.title, 'Published ' ~ election.publication.created_at|when) }}</div>
+<div class="actions">{% for format in ['csv','pdf','html'] %}<a class="btn secondary" href="{{ url_for('reports.export', kind='results', election_id=election.id, format=format) }}">{{ icon('download' if format != 'html' else 'printer') }} {{ 'Print view' if format == 'html' else format|upper }}</a>{% endfor %}</div></div>
+<div class="metrics-grid three">{% for title, value, symbol in [('Eligible voters', eligible, 'users-round'), ('Valid ballots', ballots, 'vote'), ('Turnout', turnout|string ~ '%', 'chart-no-axes-combined')] %}
+<article class="metric panel"><div class="metric-top"><span class="metric-icon teal">{{ icon(symbol) }}</span>{{ title }}</div><strong>{{ value }}</strong></article>{% endfor %}</div>
+<p class="notice">{{ icon('info') }} Each valid ballot contains one selection per position. Turnout is valid ballots divided by eligible voters. Blank and invalid ballots are excluded.</p>
+{% for position, candidates, tied in positions %}<section class="panel results-panel">
+<div class="panel-head"><div><h2>{{ position }}</h2><p>{{ 'Tie for first place' if tied else 'Candidate distribution' }}</p></div></div>
+{% if ballots and candidates %}<div class="chart-box results-chart"><canvas data-results-chart data-rows='{{ candidates|tojson }}' role="img" aria-label="Vote distribution for {{ position }}"></canvas></div>{% endif %}
+<div class="table-wrap"><table><thead><tr><th>Candidate</th><th>Valid votes</th><th>Vote share</th></tr></thead><tbody>
+{% for candidate, votes, share in candidates %}<tr><td>{{ candidate }}</td><td>{{ votes }}</td><td>{{ share }}%</td></tr>{% endfor %}</tbody></table></div>
+</section>{% endfor %}
+{% endblock %}

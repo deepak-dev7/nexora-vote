@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, heading, csrf, badge, empty %}
+{% block crumb %}Elections{% endblock %}
+{% block title %}{{ election.title }} · NEXORA Vote{% endblock %}
+{% block content %}
+<a class="text-link back-link" href="{{ url_for('elections.index') }}">{{ icon('arrow-left') }} All elections</a>
+<div class="page-head"><div>{{ badge(election.state, states[election.state]) }}{{ heading(election.title, election.description or None) }}</div>
+  <div class="actions">{% if current_user.can('manage') and election.status == 'draft' %}<a class="btn secondary" href="{{ url_for('elections.edit', election_id=election.id) }}">{{ icon('pencil') }} Edit draft</a>{% endif %}
+    {% if current_user.can('reports') and election.publication %}<a class="btn primary" href="{{ url_for('reports.published', election_id=election.id) }}">{{ icon('bar-chart-3') }} View results</a>{% endif %}</div></div>
+<div class="board-grid">
+  <section class="panel form-panel"><h2>Election details</h2><dl class="detail-grid">
+    <div><dt>Eligible participants</dt><dd>{{ eligible_count }}</dd></div><div><dt>Ballots submitted</dt><dd>{{ ballot_count }}</dd></div>
+    <div><dt>Starts</dt><dd>{{ election.starts_at|when }}</dd></div><div><dt>Ends</dt><dd>{{ election.ends_at|when }}</dd></div>
+    <div><dt>Eligible group</dt><dd>{{ election.eligible_group or 'Registered list' }}</dd></div><div><dt>Time zone</dt><dd>{{ organization.timezone }}</dd></div>
+  </dl>{% if election.rules %}<h3>Election rules</h3><p class="preserve muted">{{ election.rules }}</p>{% endif %}</section>
+  <section class="panel form-panel"><h2>Election lifecycle</h2><p class="subline">Current status {{ states[election.state]|lower }}.</p>
+  {% if current_user.can('manage') %}
+    {% set available = [] %}
+    {% if election.state == 'draft' %}{% set available = [('open', 'Open election'), ('schedule', 'Schedule election'), ('archive', 'Archive draft')] %}
+    {% elif election.state == 'scheduled' %}{% set available = [('draft', 'Return to draft')] %}
+    {% elif election.state == 'open' %}{% set available = [('close', 'Close voting')] %}
+    {% elif election.state == 'closed' %}{% set available = [('publish', 'Publish results'), ('archive', 'Archive election')] %}
+    {% elif election.state == 'published' %}{% set available = [('archive', 'Archive election')] %}{% endif %}
+    <div class="actions lifecycle">{% for action, label in available %}<form method="post" action="{{ url_for('elections.lifecycle', election_id=election.id) }}" data-confirm="{{ label }} for {{ election.title }}?">{{ csrf() }}
+      <input type="hidden" name="action" value="{{ action }}"><input type="hidden" name="confirm" value="yes"><button class="btn {{ 'primary' if loop.first else 'secondary' }}" type="submit" data-confirm-button disabled>{{ label }}</button>
+    </form>{% endfor %}</div>{% endif %}
+  </section>
+</div>
+<section class="panel">
+  <div class="panel-head"><div><h2>Ballot candidates</h2><p>{{ election.positions|length }} {{ 'position' if election.positions|length == 1 else 'positions' }}</p></div>
+    {% if current_user.can('manage') and election.status == 'draft' %}<a class="btn secondary" href="{{ url_for('elections.candidate', election_id=election.id) }}">{{ icon('plus') }} Add candidate</a>{% endif %}</div>
+  {% if candidates %}<div class="table-wrap"><table><thead><tr><th>Candidate</th><th>Position</th><th>Status</th></tr></thead><tbody>
+  {% for candidate in candidates %}<tr><td>{% if current_user.can('manage') %}<a href="{{ url_for('elections.candidate', election_id=election.id, candidate_id=candidate.id) }}">{{ candidate.name }}</a>{% else %}{{ candidate.name }}{% endif %}</td><td>{{ candidate.position.title }}</td><td>{{ badge('open' if candidate.active else 'archived', 'Active' if candidate.active else 'Archived') }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}{{ empty('contact-round', 'No candidates added', 'Add candidates to define the choices on the ballot.') }}{% endif %}
+  {% if current_user.can('manage') and election.status == 'draft' %}<form class="filters" method="post" action="{{ url_for('elections.position', election_id=election.id) }}">{{ csrf() }}<label>Additional ballot position<input name="title" maxlength="100" required placeholder="Position title"></label><button class="btn secondary" type="submit">{{ icon('plus') }} Add position</button></form>{% endif %}
+</section>
+{% if current_user.can('manage') and election.status == 'draft' %}
+<section class="panel form-panel"><h2>Voter eligibility</h2><p class="subline">Choose the registered participants invited to vote in this election.</p>
+{% if voters %}<form method="post" class="stack" action="{{ url_for('elections.eligibility', election_id=election.id) }}">{{ csrf() }}
+<div class="selection-list">{% for voter in voters %}<label class="check-card"><input type="checkbox" name="voter_ids" value="{{ voter.id }}" {% if voter.id in eligible %}checked{% endif %}><span>{{ voter.name }}<small>{{ voter.identifier }}</small></span></label>{% endfor %}</div>
+<button class="btn primary" type="submit">Save eligible voters</button></form>
+{% else %}<a class="btn secondary entry-link" href="{{ url_for('registry.new') }}">{{ icon('user-plus') }} Register a participant</a>{% endif %}
+</section>{% endif %}
+{% endblock %}

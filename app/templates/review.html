@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% set shell = 'public' %}
+{% from 'macros.html' import icon, csrf, heading %}
+{% block title %}Review ballot · NEXORA Vote{% endblock %}
+{% block content %}
+<div class="step-line"><span class="step done">{{ icon('circle-check') }} Identity verified</span>{{ icon('chevron-right') }}<span class="step current">{{ icon('list-checks') }} Review ballot</span>{{ icon('chevron-right') }}<span class="step">{{ icon('circle-check') }} Complete</span></div>
+<div class="page-head">{{ heading('Review your ballot', election.title) }}</div>
+<section class="panel form-panel narrow">
+<h2>Your selections</h2><dl class="review-list">{% for position, candidate in choices.items() %}<div><dt>{{ candidate.position.title }}</dt><dd>{{ candidate.name }}</dd></div>{% endfor %}</dl>
+<p class="subline">Submission is final. Check each selection before confirming.</p>
+<div class="actions lifecycle"><a class="btn secondary" href="{{ url_for('terminal.ballot') }}">{{ icon('arrow-left') }} Edit selections</a>
+<form method="post" action="{{ url_for('terminal.cast') }}" data-confirm-title="Confirm ballot submission" data-confirm="Submit this ballot now? Your ballot is final after submission.">{{ csrf() }}
+  {% for position, candidate in choices.items() %}<input type="hidden" name="position_{{ position }}" value="{{ candidate.id }}">{% endfor %}
+  <input type="hidden" name="signature" value="{{ signature }}"><input type="hidden" name="confirm" value="yes">
+  <button class="btn primary" type="submit" data-confirm-button disabled>{{ icon('check') }} Confirm and submit</button>
+</form></div></section>
+<form class="entry-link" method="post" action="{{ url_for('terminal.cancel') }}">{{ csrf() }}<button type="submit" class="text-link">{{ icon('x') }} Cancel ballot</button></form>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% set shell = 'public' %}
+{% from 'macros.html' import icon, csrf %}
+{% block title %}Ballot submitted · NEXORA Vote{% endblock %}
+{% block content %}
+<section class="panel form-panel narrow centered complete"><span class="feature-icon">{{ icon('circle-check') }}</span><h1>Ballot submitted.</h1>
+<p class="subline">Your participation has been recorded. This confirmation contains no candidate choices.</p>
+<form method="post" action="{{ url_for('terminal.cancel') }}">{{ csrf() }}<button type="submit" class="btn primary">Return to terminal {{ icon('arrow-right') }}</button></form>
+</section>
+{% endblock %}

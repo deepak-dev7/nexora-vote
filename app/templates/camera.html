@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% set shell = 'staff' if enrolling else 'public' %}
+{% from 'macros.html' import icon, csrf, heading, badge %}
+{% block title %}{{ 'Face enrollment' if enrolling else 'Verify identity' }} · NEXORA Vote{% endblock %}
+{% block crumb %}Face enrollment{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/camera.js') }}" defer></script>{% endblock %}
+{% block content %}
+{% if enrolling %}
+<a class="text-link back-link" href="{{ url_for('registry.detail', voter_id=voter.id) }}">{{ icon('arrow-left') }} Participant details</a>
+{% else %}<div class="step-line"><span class="step current">{{ icon('scan-face') }} Verify identity</span>{{ icon('chevron-right') }}<span class="step">{{ icon('vote') }} Ballot</span>{{ icon('chevron-right') }}<span class="step">{{ icon('circle-check') }} Complete</span></div>{% endif %}
+<div class="page-head">{{ heading('Enroll participant face' if enrolling else 'Verify your identity',
+  voter.name ~ ' · ' ~ voter.identifier if enrolling else claim.election.title) }}</div>
+<div class="camera-grid">
+{% if enrolling and not consent %}
+<section class="panel form-panel">
+  <span class="feature-icon">{{ icon('file-check-2') }}</span><h2>Informed consent</h2>
+  <p class="subline">Face enrollment creates an encrypted template for checking this participant’s claimed identity in simulated elections.</p>
+  <ul class="reading-list"><li>Frames are processed in memory on this computer.</li><li>The encrypted template is kept in local storage for up to {{ preferences.retention_days }} days.</li><li>An election officer can withdraw consent and remove the template on request.</li><li>Officer verification is available for participants who decline face enrollment.</li></ul>
+  <form class="stack" method="post">{{ csrf() }}<label class="check-card"><input name="consent" type="checkbox" value="yes" required><span>I am the participant, and I agree to local face enrollment under these terms.</span></label>
+  <button class="btn primary" type="submit">Record consent {{ icon('arrow-right') }}</button></form>
+</section>
+{% else %}
+{% set available = ready and (enrolling or (claim.voter.enrolled and not claim.resolved)) %}
+<section class="panel camera-panel" {% if available %}data-camera data-endpoint="{{ url_for('registry.camera', voter_id=voter.id) if enrolling else url_for('terminal.camera') }}" data-mode="{{ 'enroll' if enrolling else 'verify' }}"{% endif %}>
+  <div class="panel-head"><div><h2>{{ 'Enrollment camera' if enrolling else 'Camera verification' }}</h2><p>{{ 'Capture three separate samples' if enrolling else 'Check against your enrolled template' }}</p></div>{{ badge('draft', 'Camera off') }}</div>
+  <div class="camera-preview"><video muted playsinline hidden></video><canvas hidden></canvas><div class="face-guide" aria-hidden="true"><b></b><b></b><b></b><b></b></div><div class="camera-idle">{{ icon('video') }}<span>Camera preview</span></div></div>
+  <div class="camera-controls">
+    <p class="camera-feedback" role="status" data-camera-status>{{ 'Select Start camera to grant permission.' if available else ('Vision models are unavailable.' if not ready else 'No active face enrollment for this voter ID.') }}</p>
+    {% if available %}<label data-device-picker hidden>Camera device<select data-camera-select></select></label>
+    <div class="actions"><button type="button" class="btn primary" data-camera-start>{{ icon('video') }} Start camera</button><button type="button" class="btn primary" data-camera-capture hidden>{{ icon('focus') }} {{ 'Capture sample' if enrolling else 'Verify face' }}</button><button type="button" class="btn secondary" data-camera-stop hidden>Stop camera</button></div>{% endif %}
+  </div>
+</section>
+{% endif %}
+<aside class="panel form-panel camera-side">
+{% if enrolling %}
+  <span class="feature-icon">{{ icon('scan-face') }}</span><h2>Capture guidance</h2><ul class="reading-list"><li>Use even light from the front.</li><li>Keep one face in the frame.</li><li>Hold your head level and face the lens.</li><li>Pause between samples.</li></ul>
+  <a class="btn secondary" href="{{ url_for('registry.detail', voter_id=voter.id) }}">Cancel enrollment</a>
+{% else %}
+  <span class="feature-icon">{{ icon('id-card') }}</span><h2>Officer verification</h2>
+  {% if claim.manual_requested and not claim.resolved %}
+    <p class="subline">Give this code to the election officer and follow their instructions.</p>
+    <div class="verification-code">{{ claim.code }}</div>
+    <a class="btn primary" href="{{ url_for('terminal.identity') }}">{{ icon('refresh-cw') }} Check approval</a>
+  {% elif claim.resolved %}<p class="subline">This request was declined. Speak with an officer or restart verification.</p>
+  {% else %}
+    <p class="subline">Ask an election officer to verify your organization membership in person.</p>
+    <form method="post" action="{{ url_for('terminal.manual') }}">{{ csrf() }}<button type="submit" class="btn secondary">{{ icon('user-check') }} Request officer verification</button></form>
+  {% endif %}
+  <form method="post" class="entry-link" action="{{ url_for('terminal.cancel') }}">{{ csrf() }}<button type="submit" class="text-link">{{ icon('x') }} Cancel this session</button></form>
+{% endif %}
+</aside>
+</div>
+{% endblock %}

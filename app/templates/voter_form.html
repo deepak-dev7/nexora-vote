@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, heading, csrf, badge %}
+{% block crumb %}Voter registry{% endblock %}
+{% block content %}
+<a class="text-link back-link" href="{{ url_for('registry.index') }}">{{ icon('arrow-left') }} Voter registry</a>
+<div class="page-head">{{ heading(voter.name if voter else 'Register voter', voter.identifier if voter else 'Add an authorized test participant.') }}
+{% if voter %}{{ badge('open' if voter.active else 'archived', 'Active' if voter.active else 'Archived') }}{% endif %}</div>
+<div class="board-grid {% if not voter %}single{% endif %}">
+<section class="panel form-panel"><h2>Participant details</h2>
+{% if current_user.can('manage') %}<form method="post" class="stack">{{ csrf() }}
+  <label>Voter ID<input name="identifier" maxlength="48" required value="{{ voter.identifier if voter else '' }}"></label>
+  <label>Full name or demo identifier<input name="name" maxlength="100" required value="{{ voter.name if voter else '' }}"></label>
+  <div class="form-grid"><label>Membership identifier<input name="membership" maxlength="80" required value="{{ voter.membership if voter else '' }}"></label>
+  <label>Department <small>Optional</small><input name="department" maxlength="100" value="{{ voter.department if voter else '' }}"></label></div>
+  <button class="btn primary" type="submit">{{ icon('save') }} {{ 'Save details' if voter else 'Register participant' }}</button>
+</form>{% else %}<dl class="detail-grid"><div><dt>Membership</dt><dd>{{ voter.membership }}</dd></div><div><dt>Department</dt><dd>{{ voter.department or '—' }}</dd></div></dl>{% endif %}
+</section>
+{% if voter %}<section class="panel form-panel"><span class="feature-icon">{{ icon('scan-face') }}</span><h2>Biometric enrollment</h2><p class="subline">Offer face enrollment only after the participant has given informed consent.</p>
+<dl class="detail-grid"><div><dt>Consent</dt><dd>{{ 'Granted' if consent else 'No active consent' }}</dd></div><div><dt>Template</dt><dd>{{ 'Active' if voter.enrolled else 'No active template' }}</dd></div>
+{% if voter.enrolled %}<div><dt>Template expires</dt><dd>{{ voter.template.expires_at|when }}</dd></div>{% endif %}<div><dt>Registered</dt><dd>{{ voter.created_at|when }}</dd></div></dl>
+<div class="actions">{% if voter.active %}<a class="btn secondary" href="{{ url_for('registry.enrollment', voter_id=voter.id) }}">{{ icon('camera') }} {{ 'Re-enroll face' if voter.enrolled else 'Enroll face' }}</a>{% endif %}
+{% if consent or voter.template %}<form method="post" action="{{ url_for('registry.remove_template', voter_id=voter.id) }}" data-confirm="Remove this participant’s biometric template and withdraw their consent?">{{ csrf() }}<button class="btn danger" type="submit" data-confirm-button disabled>Withdraw consent</button></form>{% endif %}</div></section>{% endif %}
+</div>
+{% if voter and voter.active and current_user.can('manage') %}<section class="panel form-panel"><h2>Archive registration</h2><p class="subline">Archiving deactivates the registration and deletes its biometric template.</p>
+<form class="entry-link" method="post" action="{{ url_for('registry.archive', voter_id=voter.id) }}" data-confirm="Archive this registration and remove its biometric template?">{{ csrf() }}<button class="btn danger" type="submit" data-confirm-button disabled>{{ icon('archive') }} Archive registration</button></form></section>{% endif %}
+{% endblock %}

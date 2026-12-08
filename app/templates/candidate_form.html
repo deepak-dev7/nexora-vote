@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, heading, csrf %}
+{% block crumb %}Elections{% endblock %}
+{% block content %}
+{% set editable = election.status == 'draft' %}
+<a class="text-link back-link" href="{{ url_for('elections.detail', election_id=election.id) }}">{{ icon('arrow-left') }} Back to election</a>
+<div class="page-head">{{ heading('Candidate profile' if candidate else 'Add candidate', election.title) }}</div>
+<section class="panel form-panel">
+{% if candidate and candidate.photo %}<img class="candidate-preview" src="{{ url_for('media.image', candidate_id=candidate.id) }}" alt="">{% endif %}
+{% if not editable and candidate %}<h2>{{ candidate.name }}</h2><p class="subline">{{ candidate.position.title }}</p><h3>Biography</h3><p class="preserve">{{ candidate.biography or 'No biography provided.' }}</p><h3>Statement</h3><p class="preserve">{{ candidate.statement or 'No statement provided.' }}</p>
+{% else %}
+<form class="stack" method="post" enctype="multipart/form-data">{{ csrf() }}
+  <div class="form-grid"><label>Name<input name="name" maxlength="100" value="{{ candidate.name if candidate else '' }}" required></label>
+  <label>Position<select name="position_id">{% for position in election.positions %}<option value="{{ position.id }}" {% if candidate and candidate.position_id == position.id %}selected{% endif %}>{{ position.title }}</option>{% endfor %}</select></label></div>
+  <label>Candidate photograph <small>Optional</small><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+  <label>Biography<textarea name="biography" rows="3" maxlength="1000">{{ candidate.biography if candidate else '' }}</textarea></label>
+  <label>Candidate statement<textarea name="statement" rows="4" maxlength="1000">{{ candidate.statement if candidate else '' }}</textarea></label>
+  {% if candidate and candidate.active %}<label class="check-card"><input type="checkbox" name="archive" value="yes"><span>Archive candidate from the draft ballot</span></label>{% endif %}
+  <button class="btn primary" type="submit">{{ icon('save') }} Save candidate</button>
+</form>{% endif %}</section>
+{% endblock %}

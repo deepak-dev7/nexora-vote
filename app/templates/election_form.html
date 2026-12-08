@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, heading, csrf %}
+{% block crumb %}Elections{% endblock %}
+{% block content %}
+<a class="text-link back-link" href="{{ url_for('elections.detail', election_id=election.id) if election else url_for('elections.index') }}">{{ icon('arrow-left') }} {{ 'Back to election' if election else 'All elections' }}</a>
+<div class="page-head">{{ heading('Edit draft election' if election else 'New election', 'Set the ballot details and voting window in ' ~ organization.timezone ~ '.') }}</div>
+<section class="panel form-panel"><form class="stack" method="post">{{ csrf() }}
+  <label>Election title<input name="title" required maxlength="120" value="{{ election.title if election else '' }}"></label>
+  <label>Description<textarea name="description" maxlength="1000" rows="3">{{ election.description if election else '' }}</textarea></label>
+  <div class="form-grid"><label>Starts at <small>Optional</small><input name="starts_at" type="datetime-local" value="{{ election.starts_at|when('%Y-%m-%dT%H:%M') if election and election.starts_at else '' }}"></label><label>Ends at <small>Optional</small><input name="ends_at" type="datetime-local" value="{{ election.ends_at|when('%Y-%m-%dT%H:%M') if election and election.ends_at else '' }}"></label></div>
+  <div class="form-grid">{% if not election %}<label>First position or ballot question<input name="position" required maxlength="100"></label>{% endif %}<label>Eligible group label<input name="eligible_group" maxlength="100" value="{{ election.eligible_group if election else '' }}"><small>Assign individual eligibility after saving the draft.</small></label></div>
+  <label>Election rules<textarea name="rules" maxlength="1000" rows="3">{{ election.rules if election else preferences.default_rules }}</textarea></label>
+  <button class="btn primary" type="submit">{{ icon('save') }} {{ 'Save draft' if election else 'Create draft' }}</button>
+</form></section>
+{% endblock %}

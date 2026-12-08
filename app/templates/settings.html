@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, heading, csrf %}
+{% block crumb %}Settings{% endblock %}
+{% block content %}
+<div class="page-head">{{ heading('Workspace settings', 'Manage organization branding, verification policy, and report defaults.') }}</div>
+<form method="post" class="ballot-form" enctype="multipart/form-data">{{ csrf() }}
+<section class="panel form-panel stack"><h2>Organization and display</h2>
+  <div class="form-grid"><label>Organization name<input name="organization" maxlength="100" required value="{{ organization.name }}"></label><label>Organization type<select name="kind">{% for kind in kinds %}<option {% if organization.kind == kind %}selected{% endif %}>{{ kind }}</option>{% endfor %}</select></label></div>
+  <div class="form-grid"><label>Time zone<input name="timezone" maxlength="64" value="{{ organization.timezone }}" required></label><label>Organization logo<input type="file" name="logo" accept="image/jpeg,image/png,image/webp"></label></div>
+  <label>Workspace theme<select name="theme"><option value="dark" {% if preferences.theme == 'dark' %}selected{% endif %}>Dark</option><option value="light" {% if preferences.theme == 'light' %}selected{% endif %}>Light</option></select></label>
+</section>
+<section class="panel form-panel stack"><h2>Verification policy</h2>
+  <div class="form-grid"><label>Cosine similarity threshold<input name="threshold" type="number" min=".2" max=".95" step=".001" value="{{ preferences.threshold }}" required>
+    <small>Higher thresholds reject more borderline matches. Validate changes with consenting participants before opening an election.</small></label>
+  <label>Template retention in days<input name="retention_days" type="number" min="1" max="365" value="{{ preferences.retention_days }}" required><small>Shortening retention can expire existing templates earlier.</small></label></div>
+  <label>Ballot authorization in minutes<input name="authorization_minutes" type="number" min="1" max="15" value="{{ preferences.authorization_minutes }}" required></label>
+  <label>Officer verification procedure<textarea name="manual_policy" rows="3" maxlength="500" required>{{ preferences.manual_policy }}</textarea></label>
+  <div class="notice">{{ icon('info') }} Liveness checks are disabled. Use supervised captures and offer officer verification.</div>
+</section>
+<section class="panel form-panel stack"><h2>Election and report defaults</h2>
+<label>Default election rules<textarea name="default_rules" rows="3" maxlength="1000">{{ preferences.default_rules }}</textarea></label>
+<label>Report footer<input name="report_footer" maxlength="160" value="{{ preferences.report_footer }}" required></label>
+</section>
+<div class="actions"><button class="btn primary" type="submit">{{ icon('save') }} Save settings</button></div>
+</form>
+{% endblock %}

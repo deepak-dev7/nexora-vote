@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, heading, csrf, badge, empty %}
+{% block crumb %}Voter registry{% endblock %}
+{% block title %}Voter registry · NEXORA Vote{% endblock %}
+{% block content %}
+<div class="page-head">{{ heading('Voter registry', 'Manage participant registration and consent-based enrollment.') }}
+{% if current_user.can('manage') %}<a class="btn primary" href="{{ url_for('registry.new') }}">{{ icon('user-plus') }} Register voter</a>{% endif %}</div>
+<section class="panel">
+<form class="filters" method="get"><label>Search voters<input name="q" maxlength="100" value="{{ query }}" placeholder="Participant name or ID"></label>
+<label>Registration<select name="status">{% for key, title in [('all','All registrations'), ('active','Active'), ('archived','Archived')] %}<option value="{{ key }}" {% if status == key %}selected{% endif %}>{{ title }}</option>{% endfor %}</select></label>
+<button class="btn secondary" type="submit">{{ icon('search') }} Filter</button></form>
+{% if page.items %}<div class="table-wrap"><table><thead><tr><th>Participant</th><th>Department</th><th>Registration</th><th>Face enrollment</th><th>Registered</th></tr></thead><tbody>
+{% for voter in page.items %}<tr><td><a href="{{ url_for('registry.detail', voter_id=voter.id) }}">{{ voter.name }}</a><small>{{ voter.identifier }}</small></td><td>{{ voter.department or '—' }}</td>
+<td>{{ badge('open' if voter.active else 'archived', 'Active' if voter.active else 'Archived') }}</td><td>{{ 'Active' if voter.enrolled else 'None' }}</td><td>{{ voter.created_at|when('%d %b %Y') }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ empty('users-round', 'No participants found', 'Register a participant or update your search filters.') }}{% endif %}
+<div class="pagination"><span>{{ page.total }} registrations</span><div class="actions">
+{% if page.has_prev %}<a class="btn secondary" href="{{ url_for('registry.index', page=page.prev_num, q=query, status=status) }}">Previous</a>{% endif %}
+{% if page.has_next %}<a class="btn secondary" href="{{ url_for('registry.index', page=page.next_num, q=query, status=status) }}">Next</a>{% endif %}</div></div>
+</section>
+{% if current_user.can('manage') %}<section class="panel form-panel"><h2>Import registrations</h2><p class="subline">Upload a UTF-8 CSV containing identifier, name, and membership. Department is optional.</p>
+<form method="post" class="filters bare" enctype="multipart/form-data" action="{{ url_for('registry.import_csv') }}">{{ csrf() }}<label>Registration CSV<input type="file" name="csv" accept=".csv,text/csv" required></label><button class="btn secondary" type="submit">{{ icon('upload') }} Import CSV</button></form></section>{% endif %}
+{% endblock %}

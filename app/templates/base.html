@@ -1,0 +1,77 @@
+{% from 'macros.html' import icon, csrf, brand, nav with context %}
+<!doctype html>
+<html lang="en" data-theme="{{ preferences.theme if preferences else 'dark' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}NEXORA Vote{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/utilities.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <script src="{{ url_for('static', filename='vendor/lucide.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='vendor/chart.umd.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</head>
+{% set staff_shell = shell|default('staff') == 'staff' and current_user.is_authenticated and current_user.can('workspace') %}
+<body class="{% if staff_shell %}staff{% else %}public{% endif %}">
+<a class="skip-link" href="#main">Skip to content</a>
+{% if staff_shell %}
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="{{ url_for('admin.dashboard') }}" aria-label="NEXORA Vote dashboard">{{ brand() }}</a>
+  <div class="workspace">
+    <span class="workspace-icon">{% if organization.logo %}<img src="{{ url_for('auth.logo') }}" alt="">{% else %}{{ icon('landmark') }}{% endif %}</span>
+    <span><strong>{{ organization.name }}</strong><small>Election workspace</small></span>
+  </div>
+  <nav aria-label="Administration">
+    <p class="nav-label">WORKSPACE</p>
+    {{ nav('admin.dashboard', 'Overview', 'layout-dashboard', 'admin') }}
+    {{ nav('elections.index', 'Elections', 'vote', 'elections') }}
+    {% if current_user.can('verify') %}
+    {{ nav('registry.index', 'Voter registry', 'users-round', 'registry') }}
+    {{ nav('terminal.officer', 'Verification', 'scan-face', 'terminal') }}
+    {% endif %}
+    {% if current_user.can('reports') %}{{ nav('reports.index', 'Results & reports', 'chart-no-axes-combined', 'reports') }}{% endif %}
+    <p class="nav-label second">SYSTEM</p>
+    {% if current_user.can('audit') %}{{ nav('admin.audit_log', 'Audit log', 'scroll-text', 'admin') }}{% endif %}
+    {% if current_user.can('manage') %}
+    {{ nav('admin.users', 'User access', 'shield-check', 'admin') }}
+    {{ nav('admin.settings', 'Settings', 'settings', 'admin') }}
+    {% endif %}
+    <a class="nav-link" href="{{ url_for('terminal.index') }}">{{ icon('monitor-up') }}<span>Voting terminal</span>{{ icon('arrow-up-right', 'nav-out') }}</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="edition"><span class="edition-icon">{{ icon('flask-conical') }}</span><span><strong>Educational prototype</strong><small>Simulated elections only</small></span></div>
+    <a class="account" href="{{ url_for('auth.password') }}"><span class="avatar">{{ current_user.username[:2]|upper }}</span><span><strong>{{ current_user.username }}</strong><small>{{ current_user.role_name|capitalize }}</small></span>{{ icon('chevrons-up-down') }}</a>
+  </div>
+</aside>
+<div class="main-shell">
+  <header class="topbar">
+    <div class="breadcrumbs"><button class="icon-btn menu-toggle" type="button" data-menu aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false">{{ icon('menu') }}</button><span>Workspace</span>{{ icon('chevron-right') }}<strong>{% block crumb %}Overview{% endblock %}</strong></div>
+    <div class="toolbar">
+      {% if organization.demo %}<span class="demo-tag">{{ icon('flask-conical') }} Demo workspace</span>{% endif %}
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle color theme" title="Toggle color theme">{{ icon('sun') }}</button>
+      <form method="post" action="{{ url_for('auth.sign_out') }}">{{ csrf() }}<button class="icon-btn" type="submit" aria-label="Sign out" title="Sign out">{{ icon('log-out') }}</button></form>
+    </div>
+  </header>
+{% else %}
+<div class="public-shell">
+  <header class="public-top"><a class="brand" href="{{ url_for('terminal.index') if organization else url_for('auth.setup') }}">{{ brand() }}</a>
+    <div class="toolbar">{% if organization and organization.demo %}<span class="demo-tag">{{ icon('flask-conical') }} Demo workspace</span>{% endif %}
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle color theme" title="Toggle color theme">{{ icon('sun') }}</button></div>
+  </header>
+{% endif %}
+  <main id="main" class="{% if staff_shell %}main-content{% else %}public-content{% endif %}" tabindex="-1">
+    <noscript><p class="notice">Enable JavaScript to use camera previews, charts, and confirmation dialogs.</p></noscript>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="notifications" aria-live="polite">{% for category, message in messages %}
+      <div class="toast {{ category }}">{{ icon('circle-check' if category == 'success' else 'info') }}<span>{{ message }}</span><button type="button" class="icon-btn" data-dismiss aria-label="Dismiss notification">{{ icon('x') }}</button></div>
+    {% endfor %}</div>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  {% if not staff_shell %}<footer class="public-footer"><span>Verify Identity. Protect Integrity.</span><span>Educational prototype · Deepak S</span></footer>{% endif %}
+</div>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title"><form method="dialog"><h2 id="confirm-title">Confirm change</h2><p data-dialog-message></p><div class="actions"><button class="btn secondary" value="cancel" autofocus>Cancel</button><button class="btn primary" value="confirm">Confirm</button></div></form></dialog>
+</body>
+</html>

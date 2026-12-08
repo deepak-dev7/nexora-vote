@@ -1,0 +1,31 @@
+identifier,name,membership,department
+CSV-001,Sample Voter 01,CSV-M001,Computer Science
+CSV-002,Sample Voter 02,CSV-M002,Computer Science
+CSV-003,Sample Voter 03,CSV-M003,Computer Science
+CSV-004,Sample Voter 04,CSV-M004,Computer Science
+CSV-005,Sample Voter 05,CSV-M005,Computer Science
+CSV-006,Sample Voter 06,CSV-M006,Engineering
+CSV-007,Sample Voter 07,CSV-M007,Engineering
+CSV-008,Sample Voter 08,CSV-M008,Engineering
+CSV-009,Sample Voter 09,CSV-M009,Engineering
+CSV-010,Sample Voter 10,CSV-M010,Engineering
+CSV-011,Sample Voter 11,CSV-M011,Business
+CSV-012,Sample Voter 12,CSV-M012,Business
+CSV-013,Sample Voter 13,CSV-M013,Business
+CSV-014,Sample Voter 14,CSV-M014,Business
+CSV-015,Sample Voter 15,CSV-M015,Business
+CSV-016,Sample Voter 16,CSV-M016,Design
+CSV-017,Sample Voter 17,CSV-M017,Design
+CSV-018,Sample Voter 18,CSV-M018,Design
+CSV-019,Sample Voter 19,CSV-M019,Design
+CSV-020,Sample Voter 20,CSV-M020,Design
+CSV-021,Sample Voter 21,CSV-M021,Science
+CSV-022,Sample Voter 22,CSV-M022,Science
+CSV-023,Sample Voter 23,CSV-M023,Science
+CSV-024,Sample Voter 24,CSV-M024,Science
+CSV-025,Sample Voter 25,CSV-M025,Science
+CSV-026,Sample Voter 26,CSV-M026,Arts
+CSV-027,Sample Voter 27,CSV-M027,Arts
+CSV-028,Sample Voter 28,CSV-M028,Arts
+CSV-029,Sample Voter 29,CSV-M029,Arts
+CSV-030,Sample Voter 30,CSV-M030,

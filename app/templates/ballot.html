@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% set shell = 'public' %}
+{% from 'macros.html' import icon, csrf, heading %}
+{% block title %}Ballot · NEXORA Vote{% endblock %}
+{% block content %}
+<div class="step-line"><span class="step done">{{ icon('circle-check') }} Identity verified</span>{{ icon('chevron-right') }}<span class="step current">{{ icon('vote') }} Ballot</span>{{ icon('chevron-right') }}<span class="step">{{ icon('circle-check') }} Complete</span></div>
+<div class="page-head">{{ heading(election.title, 'Select one candidate for each position, then review your ballot.') }}</div>
+{% if election.rules %}<div class="notice preserve">{{ election.rules }}</div>{% endif %}
+<form method="post" class="ballot-form" action="{{ url_for('terminal.review') }}">{{ csrf() }}
+{% for position in election.positions %}<fieldset><legend>{{ position.title }}</legend><div class="candidate-grid">
+{% for candidate in options[position.id] %}<label class="candidate-card">
+  <span class="candidate-photo">{% if candidate.photo %}<img src="{{ url_for('media.image', candidate_id=candidate.id) }}" alt="">{% else %}{{ icon('user-round') }}{% endif %}</span>
+  <span class="candidate-text"><strong>{{ candidate.name }}</strong>{% if candidate.biography %}<span>{{ candidate.biography }}</span>{% endif %}{% if candidate.statement %}<span class="preserve">{{ candidate.statement }}</span>{% endif %}</span>
+  <input type="radio" name="position_{{ position.id }}" value="{{ candidate.id }}" required>
+</label>{% endfor %}</div></fieldset>{% endfor %}
+<div class="actions"><button type="submit" class="btn primary">Review ballot {{ icon('arrow-right') }}</button></div>
+</form>
+<form class="entry-link" method="post" action="{{ url_for('terminal.cancel') }}">{{ csrf() }}<button type="submit" class="text-link">{{ icon('x') }} Cancel ballot</button></form>
+{% endblock %}

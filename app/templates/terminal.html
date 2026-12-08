@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% set shell = 'public' %}
+{% from 'macros.html' import icon, csrf, badge, empty, emblem %}
+{% block title %}Voting terminal · NEXORA Vote{% endblock %}
+{% block content %}
+<div class="entry-grid terminal-grid">
+  <section class="entry-feature">
+    <div class="eyebrow"><span></span> VOTING TERMINAL</div><h1>Cast your ballot.</h1>
+    <p>Choose an election. Verify your identity by face match or with an election officer. Review and confirm your ballot when you’re ready.</p>
+    {{ emblem() }}
+    <div class="entry-note">{{ icon('lock-keyhole') }} Your confirmation contains no candidate selections.</div>
+  </section>
+  <section class="panel form-panel"><span class="feature-icon">{{ icon('vote') }}</span><h2>Start voting</h2><p class="subline">{{ organization.name }} · Simulated election</p>
+  {% if elections %}
+    <form method="post" class="stack">{{ csrf() }}
+      <label>Open election<select name="election_id" required><option value="">Choose an election</option>{% for election in elections %}<option value="{{ election.id }}">{{ election.title }}</option>{% endfor %}</select></label>
+      <label>Voter ID<input name="identifier" autocomplete="off" placeholder="Enter your registered voter ID" maxlength="48" required><small>Use the ID provided by your organization.</small></label>
+      <button type="submit" class="btn primary">Continue to verification {{ icon('arrow-right') }}</button>
+    </form>
+  {% else %}{{ empty('calendar-off', 'No elections are open', 'Return during the voting window provided by your organization.') }}{% endif %}
+  </section>
+</div>
+{% endblock %}

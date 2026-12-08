@@ -1,0 +1,22 @@
+{% macro icon(name, classes='') -%}<i data-lucide="{{ name }}" class="{{ classes }}" aria-hidden="true"></i>{%- endmacro %}
+{% macro csrf() -%}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{%- endmacro %}
+{% macro brand() -%}<span class="brand-mark">{{ icon('vote') }}</span><span class="wordmark">NEXORA <strong>Vote</strong></span>{%- endmacro %}
+{% macro badge(state, label=None) -%}<span class="badge badge-{{ state }}"><span></span>{{ label or state|capitalize }}</span>{%- endmacro %}
+{% macro empty(symbol, title, description) -%}
+<div class="empty">{{ icon(symbol) }}<strong>{{ title }}</strong><p>{{ description }}</p></div>
+{%- endmacro %}
+{% macro heading(title, description=None, icon_name=None) -%}
+<div>{% if icon_name %}<span class="feature-icon">{{ icon(icon_name) }}</span>{% endif %}<h1>{{ title }}</h1>{% if description %}<p class="subline">{{ description }}</p>{% endif %}</div>
+{%- endmacro %}
+{% macro emblem() -%}
+<div class="emblem" aria-hidden="true">
+  <div class="orbit orbit-outer"></div><div class="orbit orbit-mid"></div><div class="orbit orbit-inner"></div>
+  <div class="orbit-cross"></div><span class="orbit-point p1"></span><span class="orbit-point p2"></span>
+  <span class="orbit-point p3"></span><span class="orbit-point p4"></span>
+  <span class="emblem-icon">{{ icon('scan-face') }}</span>
+</div>
+{%- endmacro %}
+{% macro nav(endpoint, label, symbol, group) -%}
+<a class="nav-link{% if request.blueprint == group and (group != 'admin' or request.endpoint == endpoint) or request.endpoint == endpoint %} current{% endif %}"
+   href="{{ url_for(endpoint) }}">{{ icon(symbol) }}<span>{{ label }}</span></a>
+{%- endmacro %}
